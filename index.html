@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atenção</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: radial-gradient(circle, #0a0a0a, #1a1a1a);
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  h1 { margin-bottom: 10px; }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-gap: 10px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: #333;
+    border-radius: 12px;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .active {
+    background: limegreen;
+  }
+
+  #score {
+    margin-top: 20px;
+    font-size: 22px;
+  }
+
+  #start {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #0078ff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  #start:hover {
+    background: #005fd1;
+  }
+</style>
+</head>
+<body>
+
+<h1>Jogo de Atenção</h1>
+<div id="grid"></div>
+<div id="score">Pontuação: 0</div>
+<button id="start">Iniciar</button>
+
+<script>
+  const grid = document.getElementById('grid');
+  const scoreDisplay = document.getElementById('score');
+  const startBtn = document.getElementById('start');
+
+  let score = 0;
+  let activeCell = null;
+  let gameInterval = null;
+  let speed = 1000; 
+  
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.addEventListener('click', () => handleClick(cell));
+    grid.appendChild(cell);
+  }
+
+  function startGame() {
+    score = 0;
+    speed = 1000;
+    scoreDisplay.textContent = "Pontuação: 0";
+    startBtn.disabled = true;
+    nextRound();
+  }
+
+  function nextRound() {
+    const cells = document.querySelectorAll('.cell');
+    if (activeCell) activeCell.classList.remove('active');
+    
+    const randomCell = cells[Math.floor(Math.random() * cells.length)];
+    activeCell = randomCell;
+    activeCell.classList.add('active');
+    
+    clearTimeout(gameInterval);
+    gameInterval = setTimeout(() => {
+      endGame();
+    }, speed + 200); 
+  }
+
+  function handleClick(cell) {
+    if (cell === activeCell) {
+      score++;
+      scoreDisplay.textContent = "Pontuação: " + score;
+      speed = Math.max(300, speed - 40); 
+      nextRound();
+    } else {
+      endGame();
+    }
+  }
+
+  function endGame() {
+    clearTimeout(gameInterval);
+    if (activeCell) activeCell.classList.remove('active');
+    startBtn.disabled = false;
+    alert("Fim de jogo! Sua pontuação foi: " + score);
+  }
+
+  startBtn.addEventListener('click', startGame);
+</script>
+
+</body>
+</html>
